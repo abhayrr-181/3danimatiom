@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Jewelry Product Display</title>
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+
+  <!-- Include animation-easing library for smooth easing -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-animation-component@5.0.0/dist/aframe-animation-component.min.js"></script>
+  
+  <!-- Include components -->
+  <script src="components/state-manager.js" defer></script>
+  <script src="components/focus-ring.js" defer></script>
+  <script src="components/drag-rotate.js" defer></script>
+
+  <style>
+    body, html {
+      margin: 0; padding: 0; overflow: hidden; height: 100%;
+      background: #111;
+      font-family: 'Arial', sans-serif;
+      user-select: none;
+    }
+    #close-btn {
+      display: none;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #222;
+      border: none;
+      border-radius: 5px;
+      padding: 10px 15px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      transition: background 0.3s ease;
+      z-index: 10;
+    }
+    #close-btn:hover {
+      background: #ddd;
+    }
+  </style>
+</head>
+<body>
+  <button id="close-btn">Close</button>
+  <a-scene background="color: #222" embedded arjs="sourceType: webcam;" vr-mode-ui="enabled: false"
+           state-manager>
+    <!-- Assets -->
+    <a-assets>
+      <!-- HDRI Environment map -->
+      <img id="env-map" src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r148/examples/textures/equirectangular/royal_esplanade_1k.hdr" crossorigin="anonymous" alt="HDRI Environment" />
+      
+      <!-- Ring Models replaced with smaller known working samples -->
+      <a-asset-item id="ring1" src="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@master/2.0/DamagedHelmet/glTF/DamagedHelmet.gltf"></a-asset-item>
+      <a-asset-item id="ring2" src="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@master/2.0/DamagedHelmet/glTF/DamagedHelmet.gltf"></a-asset-item>
+      <a-asset-item id="ring3" src="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@master/2.0/DamagedHelmet/glTF/DamagedHelmet.gltf"></a-asset-item>
+    </a-assets>
+
+    <!-- Camera and Cursor -->
+    <a-entity id="camera" position="0 1.6 3">
+      <a-camera></a-camera>
+    </a-entity>
+
+    <!-- Lighting setup -->
+    <a-light type="ambient" color="#666"></a-light>
+    <a-light type="directional" color="#fff" intensity="0.8" position="5 10 5"></a-light>
+    <a-light type="directional" color="#fff" intensity="0.4" position="-5 5 5"></a-light>
+
+    <!-- Jewelry box -->
+    <a-entity id="jewelry-box" position="0 0 0">
+      <a-box width="3" height="0.8" depth="3" color="#2e2e2e" metalness="0.7" roughness="0.2" 
+             shadow="receive: true"></a-box>
+      <!-- Lid as a thin box on back side -->
+      <a-box position="0 0.4 -1.5" width="3" height="0.05" depth="3" color="#444" metalness="0.9" roughness="0.15"></a-box>
+    </a-entity>
+
+    <!-- Rings -->
+
+    <!-- Ring 1 -->
+    <a-entity id="ring1-entity" 
+              gltf-model="#ring1" 
+              position="-0.8 0.3 0" 
+              rotation="0 0 0"
+              scale="0.8 0.8 0.8"
+              focus-ring
+              drag-rotate
+              state-manager>
+    </a-entity>
+
+    <!-- Ring 2 -->
+    <a-entity id="ring2-entity" 
+              gltf-model="#ring2" 
+              position="0 0.3 0" 
+              rotation="0 0 0"
+              scale="0.8 0.8 0.8"
+              focus-ring
+              drag-rotate
+              state-manager>
+    </a-entity>
+
+    <!-- Ring 3 -->
+    <a-entity id="ring3-entity" 
+              gltf-model="#ring3" 
+              position="0.8 0.3 0" 
+              rotation="0 0 0"
+              scale="0.8 0.8 0.8"
+              focus-ring
+              drag-rotate
+              state-manager>
+    </a-entity>
+
+  </a-scene>
+
+  <script>
+    const closeBtn = document.getElementById('close-btn');
+    let focusedEntity = null;
+
+    // Listen for custom events from rings to show/hide close button
+    AFRAME.scenes[0].addEventListener('ring-focused', (evt) => {
+      focusedEntity = evt.detail.el;
+      closeBtn.style.display = 'block';
+    });
+
+    AFRAME.scenes[0].addEventListener('ring-unfocused', (evt) => {
+      focusedEntity = null;
+      closeBtn.style.display = 'none';
+    });
+
+    closeBtn.addEventListener('click', () => {
+      if (focusedEntity) {
+        focusedEntity.components['focus-ring'].unfocusRing();
+      }
+    });
+
+  </script>
+</body>
+</html>
