@@ -1,0 +1,13 @@
+{
+  "name": "3danimatiom",
+  "version": "1.0.0",
+  "description": "3D Animation Project",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 3000"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=14.x"
+  }
+}
